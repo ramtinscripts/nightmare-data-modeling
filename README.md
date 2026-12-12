@@ -6,7 +6,7 @@ The data model determines what Power BI counts and how filters travel between ta
 
 The source dataset was designed by **Baraa Khatib Salkini**, who spent roughly 17 years in data, including as Lead Data Engineer at Mercedes-Benz, a BI project lead at Bosch, and a BI consultant at IBM. The workbook combines problems drawn from his projects, including separate yearly order sheets, duplicate product names, and customer records spread across several tables.
 
-In this project, the 23-sheet Excel workbook was rebuilt as a **Power BI fact constellation** for sales, order fulfillment, inventory, and marketing. The source was reshaped in Power Query, six fact tables were linked through shared dimensions, and DAX was used for measures and regional access. All 200 sales lines and their source amounts were preserved through the merges.
+In this project, the 23-sheet Excel workbook was rebuilt as a **Power BI galaxy schema** for sales, order fulfillment, inventory, and marketing. The source was reshaped in Power Query, six fact tables were linked through shared dimensions, and DAX was used for measures and regional access. All 200 sales lines and their source amounts were preserved through the merges.
 
 ## Before and after
 
@@ -19,13 +19,13 @@ The workbook contains **1,484 data rows and 123 columns across 23 sheets**. The 
 <details>
 <summary>All 23 source sheets by business process</summary>
 
-| Area | Excel sheets |
-| --- | --- |
+| Area                             | Excel sheets                                                                                                                  |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Orders, fulfillment, and billing | `ORDERS_2025`, `ORDERS_2026`, `order_line_items`, `dim_order`, `shipments`, `Sheet1`, `INVOICES`, `invoice_lines`, `payments` |
-| Customers and geography | `CUST_MASTER`, `customer_contacts`, `user_details`, `Address`, `cities`, `regions` |
-| Products and inventory | `products`, `subcategories`, `inventory` |
-| Campaigns and planning | `CAMPAIGN_LOG`, `campaign_skus`, `sales_targets` |
-| Access and reference data | `security`, `exchange_rates` |
+| Customers and geography          | `CUST_MASTER`, `customer_contacts`, `user_details`, `Address`, `cities`, `regions`                                            |
+| Products and inventory           | `products`, `subcategories`, `inventory`                                                                                      |
+| Campaigns and planning           | `CAMPAIGN_LOG`, `campaign_skus`, `sales_targets`                                                                              |
+| Access and reference data        | `security`, `exchange_rates`                                                                                                  |
 
 </details>
 
@@ -56,26 +56,26 @@ Index keys were also added to `dim_geo`, `dim_campaign`, and `dim_orders_flags`.
 
 ## Final model and grain
 
-| Fact table | Rows | One row represents |
-| --- | ---: | --- |
-| `fact_sales` | 200 | One order line, keyed by `line_id` |
-| `fact_order_process` | 97 | One result of joining an order to shipment, invoice, and payment milestones. There are 80 distinct orders |
-| `fact_inventory` | 288 | One product in one month |
-| `fact_campaign` | 140 | One campaign activity record on a date |
-| `fact_promotion_coverage` | 30 | One campaign–SKU entry, stored as a factless fact |
-| `fact_sales_target` | 20 | One revenue target for a month, dated on its first day |
+| Fact table                | Rows | One row represents                                                                                        |
+| ------------------------- | ---: | --------------------------------------------------------------------------------------------------------- |
+| `fact_sales`              |  200 | One order line, keyed by `line_id`                                                                        |
+| `fact_order_process`      |   97 | One result of joining an order to shipment, invoice, and payment milestones. There are 80 distinct orders |
+| `fact_inventory`          |  288 | One product in one month                                                                                  |
+| `fact_campaign`           |  140 | One campaign activity record on a date                                                                    |
+| `fact_promotion_coverage` |   30 | One campaign–SKU entry, stored as a factless fact                                                         |
+| `fact_sales_target`       |   20 | One revenue target for a month, dated on its first day                                                    |
 
-The visible model has **16 relationships**. Fourteen are **one-to-many (1:*)** with single-direction filtering from the one side. Two are **1:1** and bidirectional. The inactive billing relationship is included in the count.
+The visible model has **16 relationships**. Fourteen are **one-to-many (1:\*)** with single-direction filtering from the one side. Two are **1:1** and bidirectional. The inactive billing relationship is included in the count.
 
-| Dimension or lookup | Filter paths in the saved model |
-| --- | --- |
-| `dim_customer` · 60 customers | Filters `fact_sales` and `fact_order_process` through `customer_id` |
-| `dim_product` · 60 products | Filters sales, inventory, and promotion coverage through `product_key` |
-| `dim_orders_flags` · 14 combinations | Filters sales through `flag_key` |
-| `dim_geo` · 20 cities | Filters sales through active `ship_to_city_key`. The `bill_to_city_key` relationship is inactive |
-| `dim_campaign` · 6 campaigns | Filters campaign activity and promotion coverage through `campaign_key` |
-| `dim_date` · 730 days | `CALENDARAUTO()` provides the daily calendar. It filters sales and order fulfillment on `order_date` and inventory on `month`. The links to `fact_campaign[date]` and `fact_sales_target[date]` are bidirectional 1:1. The four other fulfillment milestone dates do not have relationships to this shared date dimension |
-| `supp_security` · 5 mappings | Maps user email to region. The `Regional Access` role applies a DAX filter on `dim_customer[region]` using `LOOKUPVALUE` and `USERPRINCIPALNAME()`. That filter flows to sales and order fulfillment |
+| Dimension or lookup                  | Filter paths in the saved model                                                                                                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dim_customer` · 60 customers        | Filters `fact_sales` and `fact_order_process` through `customer_id`                                                                                                                                                                                                                                                       |
+| `dim_product` · 60 products          | Filters sales, inventory, and promotion coverage through `product_key`                                                                                                                                                                                                                                                    |
+| `dim_orders_flags` · 14 combinations | Filters sales through `flag_key`                                                                                                                                                                                                                                                                                          |
+| `dim_geo` · 20 cities                | Filters sales through active `ship_to_city_key`. The `bill_to_city_key` relationship is inactive                                                                                                                                                                                                                          |
+| `dim_campaign` · 6 campaigns         | Filters campaign activity and promotion coverage through `campaign_key`                                                                                                                                                                                                                                                   |
+| `dim_date` · 730 days                | `CALENDARAUTO()` provides the daily calendar. It filters sales and order fulfillment on `order_date` and inventory on `month`. The links to `fact_campaign[date]` and `fact_sales_target[date]` are bidirectional 1:1. The four other fulfillment milestone dates do not have relationships to this shared date dimension |
+| `supp_security` · 5 mappings         | Maps user email to region. The `Regional Access` role applies a DAX filter on `dim_customer[region]` using `LOOKUPVALUE` and `USERPRINCIPALNAME()`. That filter flows to sales and order fulfillment                                                                                                                      |
 
 ## Validation and analytical use
 
@@ -85,9 +85,9 @@ The visible model has **16 relationships**. Fourteen are **one-to-many (1:*)** w
 
 ## Project files and walkthrough
 
-| File | Contents |
-| --- | --- |
-| [Nightmare Dataset.xlsx](dataset/Nightmare%20Dataset.xlsx) | The original 23-sheet Excel workbook |
+| File                                                                                     | Contents                                                                                                 |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [Nightmare Dataset.xlsx](dataset/Nightmare%20Dataset.xlsx)                               | The original 23-sheet Excel workbook                                                                     |
 | [Nightmare Data Model Finalized.pbix](powerbi/Nightmare%20Data%20Model%20Finalized.pbix) | The Power BI Desktop import model with Power Query M, relationships, measures, and the regional DAX role |
 
 This README summarizes the main transformations, modeling decisions, and checks. The PBIX contains the complete implementation, including the intermediate queries and their individual steps.

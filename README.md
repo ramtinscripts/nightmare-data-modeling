@@ -6,7 +6,7 @@ The data model determines what Power BI counts and how filters travel between ta
 
 The source dataset was designed by **Baraa Khatib Salkini**, who spent roughly 17 years in data, including as Lead Data Engineer at Mercedes-Benz, a BI project lead at Bosch, and a BI consultant at IBM. The workbook combines problems drawn from his projects, including separate yearly order sheets, duplicate product names, and customer records spread across several tables.
 
-In this project, the 23-sheet Excel workbook was rebuilt as a **Power BI galaxy schema** for sales, order fulfillment, inventory, and marketing. The source was reshaped in Power Query, six fact tables were linked through shared dimensions, and DAX was used for measures and regional access. All 200 sales lines and their source amounts were preserved through the merges.
+In this project, the 23-sheet Excel workbook was rebuilt as a **Power BI galaxy schema** for sales, order fulfillment, inventory, and marketing (from operational-style tables to an analytical model). The source was reshaped in Power Query, six fact tables were linked through shared dimensions, and DAX was used for measures and regional access. All 200 sales lines and their source amounts were preserved through the merges.
 
 ## Before and after
 
